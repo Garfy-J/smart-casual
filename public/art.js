@@ -20,112 +20,117 @@ const ln=(d,c=INK,w=3,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-wi
 const lineOn=c=>c==INK||c=='#5a3420'||c=='#5c3823'?PAPER:INK;
 function scallop(cx,cy,rx,ry,a0,a1,n){let d='';for(let i=0;i<=n;i++){const a=(a0+(a1-a0)*i/n)*Math.PI/180,x=(cx+rx*Math.cos(a)).toFixed(1),y=(cy+ry*Math.sin(a)).toFixed(1);d+=i?`A13 13 0 0 1 ${x} ${y}`:`M${x} ${y}`}return d}
 
-function hairArt(k,c){const L=lineOn(c),cap='M-33,2 Q-29,-22 0,-25 Q29,-22 33,2 Q40,-46 0,-45 Q-40,-46 -33,2Z';
- const f={
- bob:[p('M-36,-4 Q-44,-48 0,-48 Q44,-48 37,-4 L43,30 Q28,42 18,32 L-18,32 Q-28,42 -43,30Z',c),p('M-33,4 Q-32,-12 -20,-18 Q4,-12 12,-26 Q18,-8 33,4 Q41,-46 0,-45 Q-41,-46 -33,4Z',c)+ln('M12,-26 Q8,-36 0,-40',L,2.5)],
- long:[p('M-35,0 Q-46,-50 0,-50 Q46,-50 36,0 Q48,50 42,92 Q20,102 0,92 Q-24,102 -42,92 Q-48,50 -35,0Z',c),p('M0,-31 Q-8,-6 -33,10 Q-44,-46 0,-47 Q44,-46 33,10 Q8,-6 0,-31Z',c)+ln('M0,-31 L0,-45',L,2.5)],
- bun:[`<circle cx="6" cy="-58" r="18" fill="${c}" ${S}/>`,p(cap,c)+ln('M-6,-62 Q4,-70 14,-60M-30,2 Q-34,14 -28,22',L==PAPER?INK:L,2.5)+ln('M-4,-60 Q6,-70 15,-60',L,2.5)],
- curls:[p(scallop(0,-10,45,42,155,385,11)+'Z',c),p('M-32,2 '+scallop(0,-6,30,18,190,350,6).replace('M','L')+' L33,2 Q42,-46 0,-46 Q-42,-46 -32,2Z',c)+ln('M-34,-32 q8,-9 14,0M10,-44 q9,-6 14,3M24,-22 q9,-6 13,3',L,2.5)],
- buzz:['',p('M-32,0 Q-30,-18 -20,-22 Q0,-27 20,-22 Q30,-18 32,0 Q37,-40 0,-40 Q-37,-40 -32,0Z',c)],
- quiff:['',p('M-32,4 L-30,-16 Q-42,-28 -27,-38 Q-22,-58 6,-54 Q38,-60 40,-34 Q38,-24 31,-16 L33,4 Q28,-10 22,-17 Q0,-8 -22,-17 Q-29,-10 -32,4Z',c)+ln('M-12,-28 Q-4,-46 18,-44',L,2.5)],
- pony:[p('M20,-36 Q68,-52 66,2 Q64,38 46,46 Q54,12 32,-6Z',c)+ln('M40,-30 Q56,-22 55,8',L,2.5),p('M-33,4 Q-32,-10 -22,-18 Q0,-8 22,-18 Q30,-8 33,4 Q41,-46 0,-45 Q-41,-46 -33,4Z',c)],
- braids:[[-1,1].map(s=>[0,1,2,3].map(i=>`<ellipse cx="${s*(36+i*2)}" cy="${20+i*21}" rx="${12-i}" ry="13" fill="${c}" ${S}/>`).join('')+`<path d="M${s*42-6},96 l12,0 l3,14 l-18,0Z" fill="#e5382c" ${S}/>`).join(''),p('M0,-31 Q-8,-6 -33,10 Q-44,-46 0,-47 Q44,-46 33,10 Q8,-6 0,-31Z',c)+ln('M0,-31 L0,-45',L,2.5)],
- mohawk:['',p('M-14,-28 L-26,-56 L-10,-50 L-4,-74 L8,-52 L24,-62 L16,-28 Q0,-36 -14,-28Z',c)+ln('M-27,-14 l0,-6M-22,-24 l1,-5M27,-14 l0,-6M22,-24 l-1,-5',INK,2.5)],
- hijab:['',`<path fill-rule="evenodd" d="M-40,0 Q-44,-50 0,-50 Q44,-50 40,0 Q44,30 56,50 Q30,74 0,70 Q-30,74 -56,50 Q-44,30 -40,0ZM-25,-2 Q-26,28 0,32 Q26,28 25,-2 Q22,-26 0,-27 Q-22,-26 -25,-2Z" fill="${c}" ${S}/>`+ln('M-38,34 Q0,60 34,30M10,52 Q30,54 42,44',L,2.5)],
- waves:[p('M-34,-6 Q-46,-50 0,-50 Q46,-50 35,-6 Q50,8 42,24 Q56,40 40,54 Q24,64 18,46 L-18,46 Q-24,64 -40,54 Q-56,40 -42,24 Q-50,8 -34,-6Z',c),p('M-10,-32 Q0,-10 33,8 Q44,-46 0,-47 Q-44,-46 -33,8 Q-18,-8 -10,-32Z',c)+ln('M-10,-32 Q-8,-40 0,-44',L,2.5)],
- bald:['','']};return f[k]}
-
+// ---- figures: three-quarter view facing right (flip for left). Thin ink line, paper fill, straight-cut clothes.
+const S2=`stroke="${INK}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"`,q=(d,f='none',x='')=>`<path d="${d}" fill="${f}" ${S2} ${x}/>`,l2=(d,c=INK,w=2.2,x='')=>ln(d,c,w,x);
+const HK=.8,H2=`stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`,h=(d,f='none')=>`<path d="${d}" fill="${f}" ${H2}/>`; // head art is drawn larger, then scaled by HK
+const SKULL='M-25,-6 C-28,-36 27,-40 28,-9 C28,-3 27,0 29,5 C31,12 28,21 22,27 C17,33 8,35 2,32 C-9,28 -18,20 -21,12 C-25,8 -25,0 -25,-6Z';
+function hairArt(k,c){const L=lineOn(c),s=(d,w=2.4)=>l2(d,L,w),cap='M29,-9 C25,-21 13,-25 3,-20 C-2,-14 -7,-9 -8,-1 C-11,-6 -18,-4 -18,3 C-18,9 -14,12 -16,17 C-26,16 -33,5 -34,-8 C-35,-33 -14,-46 4,-45 C23,-44 34,-29 29,-9Z';
+ return{
+ bob:['',h('M30,-5 C28,-16 21,-22 15,-17 C9,-12 1,-10 -5,-12 C-7,0 -7,12 -11,24 C-15,34 -28,40 -43,36 C-38,28 -37,18 -38,4 C-41,-28 -23,-47 3,-47 C27,-47 36,-26 30,-5Z',c)+s('M15,-17 C12,-27 5,-33 -3,-35M-17,2 C-18,14 -21,23 -26,29')],
+ long:[h('M-10,-20 C-34,-20 -40,20 -44,54 C-46,74 -42,86 -36,92 C-22,96 -8,90 -4,80 L4,10Z',c),h('M30,-5 C29,-15 23,-23 17,-26 C10,-14 0,-6 -7,-2 C-8,16 -8,40 -13,62 C-22,66 -34,64 -44,58 C-40,36 -37,18 -38,2 C-41,-28 -23,-47 3,-47 C27,-47 36,-26 30,-5Z',c)+s('M17,-26 C14,-33 8,-38 2,-39M-20,8 C-20,26 -23,40 -27,52')],
+ bun:[`<circle cx="-22" cy="-46" r="16" fill="${c}" ${H2}/>`,h(cap,c)+s('M12,-30 C2,-36 -10,-36 -18,-30M-28,-50 C-24,-56 -17,-55 -14,-50')+l2('M-13,14 C-15,20 -13,25 -10,28',L==PAPER?INK:L==INK?INK:c,2.4)],
+ curls:['',h('M30,-8 '+scallop(-3,-14,38,34,8,-190,10).replace('M','L').replace(/0 0 1/g,'0 0 0')+' C-36,8 -34,18 -26,24 C-18,26 -13,22 -14,15 C-19,10 -18,0 -10,-2 C-4,-6 -6,-14 2,-16 C8,-22 14,-14 20,-18 C26,-20 26,-12 30,-8Z',c)+s('M-24,-24 q6,-8 13,-2M-4,-38 q8,-5 13,2M12,-28 q8,-3 10,4M-32,-2 q5,-6 11,-1')],
+ buzz:['',h('M28,-12 C22,-24 10,-27 1,-23 C-4,-16 -8,-10 -9,-2 C-12,-6 -18,-4 -18,3 C-18,8 -15,11 -16,15 C-24,13 -28,4 -29,-7 C-30,-30 -13,-40 3,-40 C20,-40 31,-28 28,-12Z',c)],
+ quiff:['',h('M29,-9 C27,-17 22,-21 16,-20 C8,-15 -2,-17 -7,-14 C-8,-8 -8,-4 -9,0 C-12,-6 -18,-4 -18,3 C-18,9 -14,12 -16,16 C-25,14 -31,4 -32,-8 C-36,-22 -30,-38 -16,-42 C-8,-56 12,-58 22,-52 C38,-50 42,-34 35,-24 C33,-18 31,-14 29,-9Z',c)+s('M-8,-32 C2,-42 14,-44 26,-40')],
+ pony:[h('M-20,-34 C-44,-48 -64,-34 -62,-8 C-61,12 -66,24 -74,32 C-54,36 -40,24 -40,2 C-40,-10 -36,-18 -26,-20Z',c)+s('M-34,-32 C-50,-28 -52,-8 -53,10'),h(cap,c)+s('M10,-33 C0,-37 -14,-34 -24,-28')],
+ braids:[[0,1,2,3].map(i=>`<ellipse cx="${-30-i*2}" cy="${20+i*17}" rx="${10-i}" ry="11" fill="${c}" ${H2}/>`).join(''),h('M30,-6 C28,-15 22,-23 16,-27 C10,-16 0,-8 -8,-3 C-9,4 -11,10 -14,16 C-26,16 -36,5 -36,-8 C-37,-34 -16,-47 4,-46 C25,-45 35,-27 30,-6Z',c)+s('M16,-27 C12,-34 6,-39 0,-41')+[0,1,2,3].map(i=>`<ellipse cx="${-13+i}" cy="${26+i*17}" rx="${10-i}" ry="11" fill="${c}" ${H2}/>`).join('')+h('M-16,86 L-3,86 L-1,98 L-17,98Z','#e5382c')],
+ mohawk:['',h('M24,-24 L38,-42 L22,-42 L24,-62 L8,-50 L-2,-68 L-10,-50 L-28,-58 L-26,-40 L-42,-36 L-32,-22 L-40,-8 L-28,-4 C-26,-22 -14,-32 0,-34 C10,-34 18,-30 24,-24Z',c)+l2('M-20,-8 l0,-5M-13,-14 l1,-5M-18,14 l-1,-5M-4,-20 l1,-5',lineOn(PAPER),2)],
+ hijab:['',`<path fill-rule="evenodd" d="M30,2 C36,-30 20,-49 0,-49 C-28,-49 -40,-26 -38,2 C-37,22 -44,38 -54,48 C-34,66 6,68 32,52 C28,44 27,36 28,28 C32,20 33,10 30,2ZM25,0 C27,10 25,20 19,26 C13,32 5,31 0,27 C-9,20 -13,8 -11,-6 C-9,-22 4,-30 14,-26 C22,-22 25,-10 25,0Z" fill="${c}" ${H2}/>`+s('M-26,30 C-10,46 12,46 26,38M-30,10 C-26,24 -18,32 -8,36')],
+ waves:[h('M-12,-10 C-40,0 -34,20 -46,34 C-52,46 -42,58 -30,54 C-18,60 -8,52 -6,40Z',c),h('M30,-5 C29,-15 23,-23 17,-26 C10,-13 1,-8 -7,-4 C-4,8 -14,14 -8,26 C-4,38 -14,48 -24,44 C-36,48 -44,38 -40,28 C-48,18 -36,10 -38,0 C-41,-28 -23,-47 3,-47 C27,-47 36,-26 30,-5Z',c)+s('M17,-26 C13,-34 7,-39 0,-40M-22,4 C-26,14 -18,20 -23,32')],
+ bald:['','']}[k]}
 function headArt(k){return{none:'',
- phones:p('M-38,0 Q-42,-56 0,-56 Q42,-56 38,0','none').replace('stroke-width="4.5"','stroke-width="11"')+ln('M-38,0 Q-42,-56 0,-56 Q42,-56 38,0','#f4b52a',4)+[-1,1].map(s=>`<rect x="${s*38-9}" y="-12" width="18" height="30" rx="8" fill="#e5382c" ${S}/>`).join(''),
- cap:p('M-35,-14 Q-36,-54 0,-55 Q36,-54 36,-14Z','#1f3be0')+p('M4,-16 Q40,-24 68,-10 Q66,-2 56,-4 Q34,-8 6,-6Z','#1f3be0')+ln('M0,-54 Q6,-34 2,-16',PAPER,2.5),
- beanie:`<circle cx="0" cy="-62" r="10" fill="${PAPER}" ${S}/>`+p('M-36,-16 Q-38,-58 0,-59 Q38,-58 36,-16Z','#e5382c')+p('M-39,-24 Q0,-34 39,-24 L38,-8 Q0,-18 -38,-8Z',PAPER)+ln('M-20,-26 l0,13M0,-29 l0,13M20,-26 l0,13',INK,2.5),
- beret:p('M-34,-22 Q-58,-34 -36,-52 Q0,-72 40,-46 Q50,-28 32,-20 Q0,-32 -34,-22Z','#e5382c')+ln('M4,-61 l3,-10',INK,5),
- bucket:p('M-28,-24 L-24,-56 Q0,-64 24,-56 L28,-24Z','#f4b52a')+p('M-28,-28 Q0,-36 28,-28 Q46,-14 50,-4 Q0,-20 -50,-4 Q-46,-14 -28,-28Z','#f4b52a'),
- crown:p('M-32,-28 L-38,-66 L-18,-48 L0,-76 L18,-48 L38,-66 L32,-28 Q0,-38 -32,-28Z','#f4b52a')+`<circle cx="0" cy="-46" r="5" fill="#e5382c" ${S}/>`}[k]}
+ phones:`<path d="M-15,4 C-24,-60 22,-62 20,-34" fill="none" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><path d="M-15,4 C-24,-60 22,-62 20,-34" fill="none" stroke="#f4b52a" stroke-width="4" stroke-linecap="round"/><rect x="-26" y="-9" width="20" height="28" rx="9" fill="#e5382c" ${H2}/>`,
+ cap:h('M-35,-9 C-39,-42 -14,-52 4,-51 C24,-50 32,-34 31,-16 C10,-24 -14,-20 -35,-9Z','#1f3be0')+h('M13,-20 C28,-24 50,-20 60,-9 C50,-6 34,-9 20,-9 C14,-10 12,-15 13,-20Z','#1f3be0')+l2('M4,-51 C-4,-42 -6,-30 -6,-19',PAPER,2.4),
+ beanie:`<circle cx="-4" cy="-59" r="9" fill="${PAPER}" ${H2}/>`+h('M-34,-10 C-40,-46 -18,-56 0,-56 C24,-56 33,-38 31,-18Z','#e5382c')+h('M-37,-18 C-16,-30 14,-32 33,-24 L33,-9 C14,-17 -16,-15 -35,-3Z',PAPER)+l2('M-22,-21 l2,12M-6,-26 l1,12M11,-27 l0,12M24,-25 l0,12',INK,2.2),
+ beret:h('M30,-22 C12,-30 -14,-26 -34,-8 C-54,-12 -58,-34 -38,-46 C-14,-62 24,-56 34,-40 C38,-32 36,-26 30,-22Z','#e5382c')+l2('M-4,-55 l-2,-9',INK,4.4),
+ bucket:h('M-28,-18 L-24,-50 C-8,-58 14,-58 25,-51 L29,-24Z','#f4b52a')+h('M-28,-20 C-10,-32 14,-34 29,-27 C40,-20 46,-13 48,-6 C28,-16 -16,-14 -44,4 C-42,-6 -36,-14 -28,-20Z','#f4b52a'),
+ crown:h('M-28,-24 L-36,-60 L-16,-45 L0,-72 L14,-46 L34,-62 L29,-28 C12,-36 -12,-34 -28,-24Z','#f4b52a')+`<circle cx="4" cy="-44" r="4.6" fill="#e5382c" ${H2}/>`}[k]}
 function faceArt(k){return{none:'',
- round:ln('M-23,2 a11,11 0 1 1 22,0 a11,11 0 1 1 -22,0M1,2 a11,11 0 1 1 22,0 a11,11 0 1 1 -22,0M-1,0 L1,0',INK,3),
- shades:p('M-26,-7 L26,-7 Q26,12 13,12 Q3,12 1,-1 L-1,-1 Q-3,12 -13,12 Q-26,12 -26,-7Z',INK)+ln('M-20,-2 l6,8M6,-2 l6,8',PAPER,2.5),
- hearts:[-12,12].map(x=>p(`M${x},14 Q${x-15},2 ${x-10},-6 Q${x-4},-11 ${x},-3 Q${x+4},-11 ${x+10},-6 Q${x+15},2 ${x},14Z`,'#e5382c')).join('')+ln('M-3,-1 L3,-1',INK,3),
- visor:p('M-34,-12 Q0,-20 34,-12 L33,12 Q14,16 7,8 Q0,4 -7,8 Q-14,16 -33,12Z','#8fc9e8')+ln('M-24,-8 L-12,8M-14,-10 L-4,3',PAPER,4)}[k]}
+ round:l2('M-3,2 a9.5,9.5 0 1 1 19,0 a9.5,9.5 0 1 1 -19,0M18,1 a7,9 0 1 1 14,0 a7,9 0 1 1 -14,0M16,0 L18,0M-3,0 L-13,2',INK,2.8),
+ shades:h('M-3,-6 L31,-8 C32,8 28,11 24,11 C19,11 18,4 17,1 C15,7 11,12 5,11 C-1,10 -3,2 -3,-6Z',INK)+l2('M-3,-4 L-14,0',INK,3.4)+l2('M2,-1 l5,7M22,-2 l3,6',PAPER,2.2),
+ hearts:[[6,1],[25,.84]].map(([x,w])=>h(`M${x},13 C${x-14*w},3 ${x-11*w},-6 ${x-5*w},-7 C${x-2*w},-7 ${x},-4 ${x},-2 C${x},-4 ${x+2*w},-7 ${x+5*w},-7 C${x+11*w},-6 ${x+14*w},3 ${x},13Z`,'#e5382c')).join('')+l2('M-5,-2 L-14,1',INK,2.8),
+ visor:h('M-13,-14 C4,-20 26,-20 35,-12 C37,-2 36,8 32,12 C22,16 4,16 -8,12 C-13,4 -14,-6 -13,-14Z','#8fc9e8')+l2('M-13,-3 L-24,-1',INK,5)+l2('M0,-9 L10,7M10,-11 L18,1',PAPER,3.4)}[k]}
 function handArt(k){return{none:'',
- coffee:p('M-10,-22 L10,-22 L7,12 L-7,12Z',PAPER)+p('M-13,-28 L13,-28 L11,-21 L-11,-21Z',INK)+p('M-10,-12 L10,-12 L8,2 L-8,2Z','#b98a5e')+ln('M-4,-36 q-5,-6 0,-12 q5,-6 0,-12M6,-38 q-4,-5 0,-10',PAPER,3,'class="steam"'),
- phone:`<rect x="-10" y="-30" width="22" height="38" rx="5" fill="${INK}" ${S}/><rect x="-6" y="-25" width="14" height="26" rx="2" fill="#8fc9e8"/>`,
- book:p('M0,-6 Q-16,-18 -34,-10 L-34,-38 Q-16,-46 0,-34 Q16,-46 34,-38 L34,-10 Q16,-18 0,-6Z','#f4b52a')+ln('M0,-34 L0,-6M-26,-32 q8,-3 16,1M-26,-23 q8,-3 16,1M10,-31 q8,-4 16,-1',INK,2.5),
- camera:p('M-20,-20 L-9,-20 L-5,-28 L9,-28 L13,-20 L24,-20 L24,8 L-20,8Z','#8fc9e8')+`<circle cx="2" cy="-6" r="10" fill="${PAPER}" ${S}/><circle cx="2" cy="-6" r="4" fill="${INK}"/>`,
- boombox:p('M-22,10 L-22,0 Q-22,-6 -14,-6 L26,-6 Q34,-6 34,0 L34,10','none')+`<rect x="-34" y="10" width="80" height="44" rx="6" fill="#e5382c" ${S}/><circle cx="-14" cy="33" r="13" fill="${PAPER}" ${S}/><circle cx="26" cy="33" r="13" fill="${PAPER}" ${S}/><circle cx="-14" cy="33" r="4" fill="${INK}"/><circle cx="26" cy="33" r="4" fill="${INK}"/>`+ln('M2,20 L10,20',PAPER,4),
- balloon:ln('M0,0 Q16,-50 2,-100',INK,3)+`<g class="float">`+p('M2,-100 Q-34,-128 -26,-160 Q-16,-186 4,-186 Q32,-184 34,-156 Q34,-126 2,-100Z','#e5382c')+ln('M18,-172 Q26,-164 25,-152',PAPER,4)+'</g>',cat:''}[k]}
-const catArt=p('M-14,0 Q-20,-24 -10,-30 L-14,-46 L-4,-40 Q4,-42 10,-40 L20,-46 L17,-30 Q24,-20 20,0Z','#f4b52a')+`<circle cx="-2" cy="-28" r="2.6" fill="${INK}"/><circle cx="10" cy="-28" r="2.6" fill="${INK}"/>`+ln('M2,-22 q2,3 4,0M-14,0 Q-34,4 -30,24',INK,3);
+ coffee:q('M-8,-22 L10,-22 L7,14 L-5,14Z',INK)+q('M-10,-29 L12,-29 L11,-21 L-9,-21Z',PAPER)+q('M-6,-34 L8,-34 L10,-29 L-8,-29Z',PAPER)+l2('M-2,-44 q-4,-5 0,-10 q4,-5 0,-10M6,-46 q-3,-4 0,-8',PAPER,2.6,'class="steam"'),
+ phone:`<g transform="rotate(12)"><rect x="-8" y="-28" width="19" height="36" rx="4" fill="${INK}" ${S2}/><rect x="-5" y="-24" width="13" height="26" rx="1.5" fill="#8fc9e8"/></g>`,
+ book:q('M2,4 C-10,-4 -22,-4 -32,0 L-32,-28 C-22,-33 -10,-32 2,-24 C12,-32 24,-33 32,-29 L32,-1 C24,-5 12,-4 2,4Z','#f4b52a')+l2('M2,-24 L2,4M-25,-22 q9,-3 18,1M-25,-14 q9,-3 18,1M10,-21 q8,-4 16,-2'),
+ camera:q('M-14,-18 L-5,-18 L-2,-25 L10,-25 L13,-18 L24,-18 L24,8 L-14,8Z','#8fc9e8')+`<circle cx="5" cy="-5" r="9" fill="${PAPER}" ${S2}/><circle cx="5" cy="-5" r="3.6" fill="${INK}"/>`,
+ boombox:q('M-22,20 L-22,10 C-22,5 -18,3 -14,3 L18,3 C23,3 26,6 26,10 L26,20')+`<rect x="-32" y="20" width="68" height="38" rx="5" fill="#e5382c" ${S2}/><circle cx="-14" cy="40" r="11" fill="${PAPER}" ${S2}/><circle cx="19" cy="40" r="11" fill="${PAPER}" ${S2}/><circle cx="-14" cy="40" r="3.4" fill="${INK}"/><circle cx="19" cy="40" r="3.4" fill="${INK}"/>`+l2('M-1,28 L7,28',PAPER,3.4),
+ balloon:l2('M0,0 Q14,-46 4,-92',INK,2.4)+`<g class="float">`+q('M4,-92 C-24,-112 -26,-138 -18,-154 C-8,-170 20,-170 30,-152 C36,-136 28,-110 4,-92Z','#e5382c')+l2('M16,-156 Q24,-148 23,-138',PAPER,3.4)+'</g>',cat:''}[k]}
+const catArt=q('M-12,0 C-18,-18 -12,-26 -8,-28 L-11,-41 L-2,-35 C2,-37 7,-37 11,-35 L19,-41 L17,-27 C22,-18 18,-6 15,0Z','#f4b52a')+`<circle cx="1" cy="-25" r="2.1" fill="${INK}"/><circle cx="11" cy="-25" r="2.1" fill="${INK}"/>`+l2('M4,-20 q2,2 4,0M-11,-2 C-26,0 -28,14 -24,24',INK,2.4);
 
-const SLEEVE={tee:[25,1],stripe:[24],hoodie:[31],jacket:[34],turtle:[24],overall:[24],suit:[27],dress:[25,1],puffer:[39]};
-function topArt(k,c){const L=lineOn(c),body='M-35,-101 Q-45,-55 -37,6 L37,6 Q45,-55 35,-101 Q0,-114 -35,-101Z',big='M-40,-101 Q-54,-50 -48,22 L48,22 Q54,-50 40,-101 Q0,-116 -40,-101Z';
- return{tee:p(body,c)+ln('M-13,-107 Q0,-94 13,-107',L,3),
- stripe:p(body,c)+[-82,-64,-46,-28,-10].map(y=>ln(`M${-40+(y<-70?2:0)},${y} Q0,${y+7} ${40-(y<-70?2:0)},${y}`,L,5)).join(''),
- hoodie:p('M-30,-98 Q-36,-124 0,-124 Q36,-124 30,-98Z',c)+p('M-39,-101 Q-50,-50 -42,12 L42,12 Q50,-50 39,-101 Q0,-90 -39,-101Z',c)+ln('M-24,-6 L-15,-32 L15,-32 L24,-6M-8,-94 l-1,22M8,-94 l1,18M-42,2 L42,2',L,3),
- jacket:p(big,c)+p('M-15,-108 L-9,20 L9,20 L15,-108Z',c==INK?PAPER:INK)+p('M-15,-110 L-32,-92 L-10,-66 L-9,-104ZM15,-110 L32,-92 L10,-66 L9,-104Z',c)+ln('M-38,-18 l20,0M18,-18 l20,0',L,3)+[-46,-22,2].map(y=>`<circle cx="18" cy="${y}" r="3" fill="${L}"/>`).join(''),
- turtle:p('M-15,-104 L-13,-122 Q0,-127 13,-122 L15,-104Z',c)+p(body,c)+ln('M-8,-122 l0,14M0,-124 l0,16M8,-122 l0,14',L,2.5),
- overall:p(body,c==PAPER?'#f4b52a':PAPER)+p('M-38,6 L-39,-46 L-24,-48 L-24,-76 L24,-76 L24,-48 L39,-46 L38,6Z',c)+ln('M-24,-74 L-28,-104M24,-74 L28,-104',INK,7)+ln('M-12,-62 L12,-62 L12,-46 L-12,-46Z',L,3),
- suit:p(body.replace(/6 L/,'12 L').replace('37,6','40,12'),c)+p('M-14,-108 L0,-56 L14,-108Z',PAPER)+p('M-4,-102 L4,-102 L6,-68 L0,-58 L-6,-68Z','#e5382c')+p('M-14,-109 L-28,-88 L-18,-80 L0,-50 L18,-80 L28,-88 L14,-109 L0,-58Z',c)+ln('M0,-50 L0,10M18,-62 l12,-2',L,3),
- dress:p('M-34,-101 Q-42,-62 -30,-34 L-56,62 Q0,76 56,62 L30,-34 Q42,-62 34,-101 Q0,-114 -34,-101Z',c)+ln('M-30,-34 Q0,-26 30,-34M-14,-106 Q0,-92 14,-106M-18,0 L-24,46M12,-4 L18,48',L,3),
- puffer:p('M-22,-102 L-20,-122 Q0,-128 20,-122 L22,-102Z',c)+p('M-42,-101 Q-62,-84 -52,-66 Q-62,-48 -52,-32 Q-60,-10 -46,8 L46,8 Q60,-10 52,-32 Q62,-48 52,-66 Q62,-84 42,-101 Q0,-112 -42,-101Z',c)+ln('M-52,-66 Q0,-56 52,-66M-52,-32 Q0,-22 52,-32M0,-106 L0,8',L,3)}[k]}
+// sleeve widths at shoulder, elbow, cuff; how far it reaches; short sleeves stop early
+const SLV={tee:[25,25,25,.42],stripe:[24,21,17,.93],hoodie:[29,29,20,.93],jacket:[33,33,26,.92],turtle:[24,20,16,.94],overall:[24,21,17,.93],suit:[26,23,19,.93],dress:[23,24,25,.4],puffer:[35,36,24,.92]};
+const LEG={wide:[36,37,39,.86],slim:[31,24,18,.88],shorts:[35,36,37,.45],skirt:null};
+function topArt(k,c){const L=lineOn(c),d=(x,w)=>l2(x,L,w),body='M-23,-86 C-19,-94 -10,-96 -5,-97 L11,-97 C18,-95 24,-91 25,-84 C28,-60 27,-28 25,5 L-24,5 C-28,-28 -28,-62 -23,-86Z',loose='M-26,-85 C-22,-94 -11,-96 -5,-98 L12,-98 C20,-96 27,-91 28,-83 C33,-52 34,-14 34,20 L-31,20 C-34,-14 -32,-56 -26,-85Z';
+ return{
+ tee:q(body,c)+d('M-7,-97 C-3,-88 9,-88 13,-97'),
+ stripe:q(body,c)+[-78,-62,-46,-30,-14].map(y=>d(`M-25,${y} C-10,${y+5} 12,${y+5} 26,${y-1}`,3.6)).join('')+d('M-7,-97 C-3,-90 9,-90 13,-97'),
+ hoodie:q('M-20,-90 C-30,-104 -20,-114 -4,-112 L12,-104 C18,-100 18,-94 14,-90 C4,-84 -10,-84 -20,-90Z',c)+q('M-25,-85 C-20,-93 -12,-94 -8,-93 C0,-86 8,-86 14,-93 C20,-92 26,-90 27,-83 C31,-54 31,-20 29,8 L-28,8 C-31,-20 -31,-56 -25,-85Z',c)+d('M6,-86 l0,18M13,-88 l1,15M-10,-8 L-4,-30 L22,-30 L27,-8M-28,0 L29,0'),
+ jacket:q(loose,c)+q('M4,-98 L10,20 L19,20 L15,-98Z',c==INK?PAPER:INK)+q('M4,-98 C-4,-96 -8,-90 -10,-84 L4,-68 L7,-80ZM15,-98 L23,-90 L19,-72 L16,-80Z',c)+d('M-18,-26 L-18,-6M-32,10 L10,10M19,10 L34,10')+[-54,-32,-10].map(y=>`<circle cx="4" cy="${y}" r="2.6" fill="${c}" stroke="${L}" stroke-width="2"/>`).join(''),
+ turtle:q('M-8,-94 L-8,-112 C-2,-115 6,-115 11,-111 L12,-94Z',c)+q(body,c)+d('M-7,-105 C-1,-102 6,-102 11,-104'),
+ overall:q(body,c==PAPER?'#f4b52a':PAPER)+q('M-27,5 L-27,-40 L-10,-44 L-6,-72 L22,-72 L25,-44 L27,-40 L26,5Z',c)+l2('M-5,-72 L-10,-95M21,-72 L18,-95',c==INK?INK:c,6)+d('M2,-60 L18,-60 L18,-46 L2,-46Z'),
+ suit:q('M-24,-85 C-20,-94 -10,-96 -5,-98 L12,-98 C19,-96 25,-91 26,-84 C29,-54 30,-18 30,14 L-28,14 C-31,-18 -30,-58 -24,-85Z',c)+q('M0,-98 L12,-58 L17,-98Z',PAPER)+q('M7,-94 L13,-94 L15,-70 L12,-60 L8,-70Z','#e5382c')+q('M0,-99 C-8,-96 -11,-88 -11,-84 L-3,-80 L-6,-74 L12,-46 L4,-82ZM17,-99 L23,-90 L20,-70 L12,-46 L15,-80Z',c)+d('M12,-46 L13,14M-20,-18 L-8,-20'),
+ dress:q('M-22,-86 C-18,-94 -10,-96 -5,-97 L11,-97 C18,-95 23,-91 24,-84 C26,-62 23,-40 22,-30 L23,4 L-23,4 L-21,-30 C-25,-46 -26,-66 -22,-86Z',c)+d('M-7,-97 C-3,-87 9,-87 13,-97M-21,-28 C-6,-24 10,-24 22,-28'),
+ puffer:q('M-13,-94 L-13,-111 C-3,-117 9,-116 16,-110 L17,-94Z',c)+q('M-27,-86 C-22,-95 -10,-98 2,-98 C16,-98 28,-93 29,-84 C37,-74 34,-64 31,-60 C38,-50 36,-38 32,-33 C38,-22 36,-8 30,8 L-29,8 C-37,-6 -36,-22 -31,-33 C-37,-42 -36,-54 -31,-60 C-36,-68 -34,-78 -27,-86Z',c)+d('M-31,-60 C-12,-53 12,-53 31,-60M-31,-33 C-12,-26 12,-26 32,-33M12,-96 L13,8')}[k]}
 
-const D=Math.PI/180,bend=(s,a1,a2,l1,l2)=>{const e=[s[0]+l1*Math.sin(a1*D),s[1]+l1*Math.cos(a1*D)],w=[e[0]+l2*Math.sin(a2*D),e[1]+l2*Math.cos(a2*D)];return[e,w]};
-const f1=n=>n.toFixed(1),quad=(s,e,w)=>`M${f1(s[0])},${f1(s[1])} Q${f1(1.5*e[0]-.25*(s[0]+w[0]))},${f1(1.5*e[1]-.25*(s[1]+w[1]))} ${f1(w[0])},${f1(w[1])}`;
-const half=(s,e,w)=>{const c=[1.5*e[0]-.25*(s[0]+w[0]),1.5*e[1]-.25*(s[1]+w[1])],k=.52,a=[s[0]+(c[0]-s[0])*k,s[1]+(c[1]-s[1])*k],b=[c[0]+(w[0]-c[0])*k,c[1]+(w[1]-c[1])*k],m=[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];return`M${f1(s[0])},${f1(s[1])} Q${f1(a[0])},${f1(a[1])} ${f1(m[0])},${f1(m[1])}`};
+const D=Math.PI/180,f1=n=>n.toFixed(1),pt=a=>f1(a[0])+','+f1(a[1]),sin=Math.sin,mixp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],bone=(s,a,l)=>[s[0]+l*Math.sin(a*D),s[1]+l*Math.cos(a*D)];
+// a limb is one outline with a real joint: straight, short curve at the elbow or knee, straight, flat cuff
+function tube(s,e,w,ws,from,to,cap){const at=u=>{if(u<.4)return mixp(s,e,u*2);if(u>.6)return mixp(e,w,u*2-1);const a=mixp(s,e,.8),b=mixp(e,w,.2),t=(u-.4)*5;return mixp(mixp(a,e,t),mixp(e,b,t),t)},wd=u=>u<.5?ws[0]+(ws[1]-ws[0])*u*2:ws[1]+(ws[2]-ws[1])*(u*2-1),A=[],B=[],n=13;
+ for(let i=0;i<=n;i++){const u=from+(to-from)*i/n,p=at(u),a=at(Math.max(0,u-.02)),b=at(Math.min(1,u+.02)),m=Math.hypot(b[0]-a[0],b[1]-a[1])||1,x=(b[1]-a[1])/m*wd(u)/2,y=-(b[0]-a[0])/m*wd(u)/2;A.push([p[0]-x,p[1]-y]);B.push([p[0]+x,p[1]+y])}
+ const r=f1(ws[0]/2);return{d:`M${pt(A[0])} ${cap?`A${r} ${r} 0 0 1 `:'L'}${pt(B[0])} L${B.slice(1).map(pt).join(' ')} L${A.reverse().map(pt).join(' ')}Z`,front:'M'+B.slice(3).map(pt).join(' '),cuff:`M${pt(mixp(A[1],A[0],0))} L${pt(B[n-1])}`,A,B}}
+function hull(P){P.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const c=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),f=l=>{const r=[];for(const p of l){while(r.length>1&&c(r[r.length-2],r[r.length-1],p)<=0)r.pop();r.push(p)}r.pop();return r};return'M'+[...f(P),...f([...P].reverse())].map(pt).join(' L')+'Z'}
 
-// Poses: numbers only, so any pose can glide into any other. Angles: 0 is straight down, + is screen right.
-const sin=Math.sin,POSE={
- idle:(t,c)=>({hy:-122+1.5*sin(t*2),tr:0,hr:2*sin(t*.9),look:.3*sin(t*.5),al1:-12,al2:-4+3*sin(t*2),ar1:14,ar2:c.hand&&OPT.hand[c.hand]!='boombox'?95+4*sin(t*2):6,ll1:-6,ll2:-3,lr1:6,lr2:3,th:1,side:0,y:0,mc:.8,mo:0,hap:0,br:0,hx:0}),
- walk:(t)=>{const a=t*7,k=q=>{const h=30*sin(q);return[h,h-34*Math.max(0,sin(q+2.1))]},A=k(a),B=k(a+Math.PI);return{...POSE.idle(t,{}),hy:-121+4*Math.abs(sin(a)),tr:4,look:.9,al1:28*sin(a),al2:28*sin(a)+22,ar1:-28*sin(a),ar2:-28*sin(a)+26,ll1:A[0],ll2:A[1],lr1:B[0],lr2:B[1],side:1,hr:3*sin(a*2),mc:1}},
- sit:(t,c)=>({...POSE.idle(t,c),hy:-108+1.2*sin(t*2),ll1:-40,ll2:-4,lr1:44,lr2:8,th:.62,al1:-18,al2:26+2*sin(t*2)}),
- think:(t)=>({...POSE.sit(t,{}),ar1:16,ar2:-158+2*sin(t*2),al1:-14,al2:58,hr:7+2*sin(t),look:.5+.3*sin(t*.8),mc:-.1,br:1}),
- cheer:(t)=>({...POSE.idle(t,{}),y:-34*Math.abs(sin(t*6)),al1:-146,al2:-172+12*sin(t*12),ar1:146,ar2:172-12*sin(t*12),ll1:-16,ll2:-8+14*sin(t*6),lr1:16,lr2:8-14*sin(t*6),mc:1,mo:1,hap:1,hr:5*sin(t*6)}),
- sad:(t)=>({...POSE.sit(t,{}),tr:4,hr:14+sin(t),look:.1,al1:-8,al2:10,ar1:8,ar2:-10,mc:-1,br:-1}),
- shrug:(t)=>({...POSE.idle(t,{}),al1:-32,al2:-122+4*sin(t*3),ar1:32,ar2:122-4*sin(t*3),hr:-9+2*sin(t*3),mc:.1,br:1}),
- dance:(t)=>{const b=t*4.2;return{...POSE.idle(t,{}),hx:14*sin(b),hy:-114+7*Math.abs(sin(b)),tr:-8*sin(b),hr:10*sin(b),al1:-60+50*sin(b),al2:-120+60*sin(b),ar1:60+50*sin(b),ar2:120+60*sin(b),ll1:-16-10*sin(b),ll2:-2-6*sin(b),lr1:16-10*sin(b),lr2:2-6*sin(b),mc:1,mo:.5,hap:1}},
- wave:(t,c)=>({...POSE.idle(t,c),ar1:138,ar2:172+22*sin(t*8),mc:1,mo:.35,hr:-4}),
- point:(t)=>({...POSE.idle(t,{}),ar1:66,ar2:78+6*sin(t*5),al1:-26,al2:32,look:.8,mc:1,mo:.2}),
- talk:(t,c)=>({...POSE.idle(t,c),al1:-30,al2:-80+14*sin(t*3.1),look:-.8,mo:.25+.45*Math.abs(sin(t*9)),mc:.7,hr:3*sin(t*2.3)}),
- listen:(t,c)=>({...POSE.idle(t,c),look:-.8,al1:-10,al2:40,mc:.5})};
+// Poses are numbers, so any pose glides into any other. n = near arm or leg, f = far one. 0 hangs down, + swings forward.
+// Elbows only fold forward and knees only fold back. sit = 1 puts the hips on the stool; otherwise the lower foot stands on the floor.
+const holds=c=>c.hand&&!['cat','boombox'].includes(OPT.hand[c.hand]),POSE={
+ idle:(t,c)=>({sit:0,y:0,tr:0,hr:1.5*sin(t*.9),an1:-7,an2:7+2*sin(t*1.6),af1:holds(c)?10:9,af2:holds(c)?104+3*sin(t*1.6):16,ln1:-4,ln2:-5,lf1:7,lf2:3,pn:0,pf:0,mc:.8,mo:0,hap:0,br:0}),
+ walk:(t,c)=>{const a=t*6.4,leg=p=>{const th=5+25*sin(p),k=7+46*Math.max(0,Math.cos(p))**1.4,s=th-k;return[th,s,s<0?-s*.85:-s*.5]},N=leg(a),F=leg(a+Math.PI);return{...POSE.idle(t,c),tr:3,an1:-24*sin(a)-4,an2:-24*sin(a)+22,...(holds(c)?{}:{af1:24*sin(a),af2:24*sin(a)+26}),ln1:N[0],ln2:N[1],pn:N[2],lf1:F[0],lf2:F[1],pf:F[2],mc:1}},
+ sit:(t,c)=>({...POSE.idle(t,c),sit:1,an1:16,an2:62+2*sin(t*1.6),ln1:60,ln2:5,lf1:52,lf2:-20,pf:16}),
+ think:(t,c)=>({...POSE.sit(t,c),tr:4,an1:36,an2:170+1.5*sin(t*2),hr:5+2*sin(t),mc:-.05,br:1}),
+ cheer:(t,c)=>({...POSE.idle(t,c),y:-30*Math.abs(sin(t*6)),an1:-146,an2:-172+8*sin(t*12),af1:146,af2:172-8*sin(t*12),ln1:-10,ln2:-14-16*Math.abs(sin(t*6)),lf1:14,lf2:6-16*Math.abs(sin(t*6)),pn:14*Math.abs(sin(t*6)),pf:10*Math.abs(sin(t*6)),mc:1,mo:1,hap:1,hr:-4}),
+ sad:(t,c)=>({...POSE.sit(t,c),tr:9,hr:15+sin(t),an1:18,an2:46,mc:-1,br:-1}),
+ shrug:(t,c)=>({...POSE.idle(t,c),an1:-16,an2:-104+3*sin(t*3),af1:20,af2:104-3*sin(t*3),hr:-8+2*sin(t*3),mc:.05,br:1}),
+ dance:(t,c)=>{const s=sin(t*4.2);return{...POSE.idle(t,c),tr:-5*s,hr:7*s,an1:-34+18*s,an2:-128+26*s,af1:40+18*s,af2:128+26*s,ln1:-9-7*s,ln2:-15-3*s,lf1:14-6*s,lf2:4-8*s,mc:1,mo:.5,hap:1}},
+ wave:(t,c)=>({...POSE.idle(t,c),an1:-128,an2:-168+16*sin(t*8),mc:1,mo:.3,hr:-3}),
+ point:(t,c)=>({...POSE.idle(t,c),an1:62,an2:82+4*sin(t*5),mc:1,mo:.2}),
+ talk:(t,c)=>({...POSE.idle(t,c),an1:14,an2:92+14*sin(t*3.1),mo:.2+.4*Math.abs(sin(t*9)),mc:.7,hr:3*sin(t*2.3)}),
+ listen:(t,c)=>({...POSE.idle(t,c),mc:.6})};
 
-const HALO='.hl *{fill:#fff!important;stroke:#fff!important}.hl .w{stroke-width:17px}';
+const HALO='.hl *{fill:#fff!important;stroke:#fff!important}.hl .w{stroke-width:13px}.hl .wh{stroke-width:15px}.hl .hm{fill:none!important;stroke-width:14px}';
+const HAND='M-6,-4 C-8,4 -6,11 -1,14 C4,15 8,11 8,5 L7,-4Z',SHOE='M-9,-6 C-10,1 -12,7 -11,11 L28,11 C30,4 23,1 16,-2 L9,-8 L-7,-8Z';
 class Rig{
  constructor(cfg,o={}){this.o=o;this.g=document.createElementNS('http://www.w3.org/2000/svg','g');this.x=o.x||0;this.y=o.y||0;this.s=o.s||1;this.flip=o.flip?-1:1;this.pose=o.pose||'idle';this.t0=o.t0||0;this.blink=Math.random()*4;this.set(cfg)}
- set(cfg){this.cfg=cfg;const v=k=>listOf(k)[cfg[k]]??listOf(k)[0],skin=v('skin'),hc=v('hairC'),tc=v('topC'),bc=v('botC'),top=v('top'),bot=top=='dress'?'skirt':v('bot'),[hb,hf]=hairArt(v('hair'),hc),head=v('head'),hand=v('hand');
-  this.sl=SLEEVE[top];this.bot=bot;const tall=['curls','mohawk','bun','quiff'].includes(v('hair'));
-  if(head!='none'&&head!='phones'&&head!='crown'&&['mohawk','bun','quiff'].includes(v('hair')))this.hat=1;
-  const lw=bot=='wide'?37:bot=='slim'?27:20,limb=(id,w,c)=>`<path data-p="${id}" fill="none" stroke="${INK}" stroke-width="${w+8}" stroke-linecap="round"/><path data-p="${id}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`,hl=(id,w)=>`<path data-p="${id}" fill="none" stroke-width="${w+22}" stroke-linecap="round"/>`;
-  const bare=bot=='shorts'||bot=='skirt',legW=bare?17:lw,legC=bare?skin:bc,sw=this.sl[0],short=this.sl[1],armW=short?15:sw,armC=short?skin:(top=='overall'?(tc==PAPER?'#f4b52a':PAPER):tc),handDot=`<circle r="10" fill="${skin}" ${S}/>`;
-  const shoe=p('M-11,-6 Q-12,8 -8,9 L25,9 Q28,-3 13,-6 L8,-13 L-9,-13Z',PAPER)+ln('M-8,4 L25,4',INK,2.5);
-  const neck=`<rect x="-10" y="-124" width="20" height="26" fill="${skin}" ${S}/>`;
-  const torso=(top=='turtle'||top=='puffer'?'':neck)+(bot=='skirt'&&top!='dress'?p('M-36,0 L-52,56 Q0,68 52,56 L36,0Z',bc)+ln('M-16,14 L-22,56M14,14 L20,56',lineOn(bc),3):'')+(top!='dress'?p(`M-36,-6 L-36,14 Q0,24 36,14 L36,-6Z`,bot=='skirt'?bc:bc):'')+topArt(top,tc)+(hand=='cat'?`<g transform="translate(-34,-104)">${catArt}</g>`:'');
-  const hx=this.hat?'':hf;
-  const headIn=(v('hair')=='hijab'?'':[-1,1].map(s=>`<ellipse cx="${s*32}" cy="4" rx="6" ry="8" fill="${skin}" ${S}/>`).join(''))+`<ellipse cx="0" cy="0" rx="32" ry="36" fill="${skin}" ${S}/>`;
-  const fl=lineOn(skin);
-  const feats=`<g data-g="feat"><g data-g="eyes"><ellipse cx="-12" cy="2" rx="3.6" ry="4.4" fill="${fl}"/><ellipse cx="12" cy="2" rx="3.6" ry="4.4" fill="${fl}"/></g><g data-g="hap">${ln('M-18,4 q6,-9 12,0M6,4 q6,-9 12,0',fl,3.5)}</g><path data-g="brow" fill="none" stroke="${fl}" stroke-width="3" stroke-linecap="round"/>${ln('M1,5 q5,6 -1,8',fl,3)}<path data-g="mouth" fill="${fl}" stroke="${fl}" stroke-width="3" stroke-linejoin="round"/></g>`;
-  const hatHair=this.hat?p('M-33,6 Q-34,-20 -26,-24 L26,-24 Q34,-20 33,6 Q28,-8 24,-14 L-24,-14 Q-28,-8 -33,6Z',hc):'';
-  const eyeW=v('face')=='none'?'':`<g data-g="spec">${faceArt(v('face'))}</g>`;
-  const hatArt=headArt(head),headFull=headIn+(this.hat?hatHair:hx)+feats+eyeW+hatArt+(this.o.helmet?`<circle cx="0" cy="-8" r="62" fill="#fff" fill-opacity=".07" stroke="${INK}" stroke-width="4"/><path d="M-40,-34 Q-28,-54 -8,-58" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`:'');
-  const silH=headIn+(this.hat?'':hf)+hatArt+(this.o.helmet?'<circle cx="0" cy="-8" r="62"/>':'');
-  const W=s=>s.replace(/stroke-width="[\d.]+"/g,'class="w"');
-  const h=this.o.halo===false?'':`<g class="hl"><g data-r="H">${W(hb)}</g>${hl('AL',armW)+hl('LL',legW)+hl('LR',legW)}<g data-r="FL">${W(shoe)}</g><g data-r="FR">${W(shoe)}</g><g data-r="T">${W(torso)}</g><g data-r="H">${W(silH)}</g>${hl('AR',armW)}<g data-r="G">${hand=='balloon'?'':W(handArt(hand))}</g><g data-r="HL">${W(handDot)}</g><g data-r="HR">${W(handDot)}</g></g>`;
-  this.ta=short?0:sw*.5;this.tl=bare?0:lw*.5-2;
-  const slv=id=>short?limb(id+'h',sw,tc):'',lg=id=>bot=='shorts'?limb(id+'h',36,bc):'';
-  this.g.innerHTML=h+`<g data-r="H">${this.hat?'':hb}</g><g data-r="FL">${shoe}</g>${limb('LL',legW,legC)+lg('LL')}<g data-r="FR">${shoe}</g>${limb('LR',legW,legC)+lg('LR')}<g data-r="HL">${handDot}</g>${limb('AL',armW,armC)+slv('AL')}<g data-r="T">${torso}</g><g data-r="H">${headFull}</g><g data-r="G">${handArt(hand)}</g><g data-r="HR">${handDot}</g>${limb('AR',armW,armC)+slv('AR')}`;
-  this.P={};this.T={};this.G={};this.g.querySelectorAll('[data-p]').forEach(e=>(this.P[e.dataset.p]??=[]).push(e));this.g.querySelectorAll('[data-r]').forEach(e=>(this.T[e.dataset.r]??=[]).push(e));this.g.querySelectorAll('[data-g]').forEach(e=>this.G[e.dataset.g]=e);
+ set(cfg){this.cfg=cfg;const v=k=>listOf(k)[cfg[k]]??listOf(k)[0],skin=v('skin'),hc=v('hairC'),tc=v('topC'),bc=v('botC'),top=v('top'),bot=top=='dress'?'skirt':v('bot'),hand=v('hand'),head=v('head'),hk=v('hair');
+  let[hb,hf]=hairArt(hk,hc);const covers=!['none','phones','crown'].includes(head);if(covers&&['mohawk','bun','quiff','curls'].includes(hk)){if(hk!='curls')hb='';hf=hairArt(hk=='curls'?'curls':'buzz',hc)[1];if(hk=='curls')hf=hairArt('buzz',hc)[1].replace('C-24,13 -28,4 -29,-7','C-30,22 -40,14 -38,-2')}
+  this.sl=SLV[top];this.leg=LEG[bot];this.skirt=bot=='skirt';const sc=top=='overall'?(tc==PAPER?'#f4b52a':PAPER):tc,kc=top=='dress'?tc:bc,P=(id,f,x='')=>`<path data-p="${id}" fill="${f}" ${S2} ${x}/>`,X=(id,c,w)=>`<path data-p="${id}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const shoe=q(SHOE,PAPER)+l2('M-11,7 L28,7M9,-3 l5,-3M13,0 l5,-3',INK,2),mitt=q(HAND,skin)+l2('M6,0 C11,2 10,8 7,9',INK,2.4),dark=c=>lineOn(c)==PAPER;
+  const arm=(k)=>P(k+'s',skin)+`<g data-r="${k}h">${mitt}</g>`+P(k,sc)+(this.sl[3]>.6?X(k+'c',lineOn(sc),2):'')+X(k+'e',lineOn(sc),2);
+  const leg=(k)=>P(k+'s',skin)+`<g data-r="${k}h">${shoe}</g>`+(this.leg?P(k,bc)+(k=='ln'&&dark(bc)?X('lne',PAPER,1.5):''):'');
+  const neck=q('M-8,-116 L-8,-90 C-2,-85 8,-85 12,-90 L10,-112Z',skin),torso=(['turtle','puffer'].includes(top)?'':neck)+topArt(top,tc)+(hand=='cat'?`<g transform="translate(-22,-93)">${catArt}</g>`:'');
+  const fl=lineOn(skin),ear=hk=='hijab'||['bob','long','waves'].includes(hk)?'':`<path d="M-9,1 C-15,-5 -21,0 -19,7 C-18,13 -13,15 -9,12" fill="${skin}" ${H2}/>`,fst=`stroke="${fl}" stroke-linecap="round" stroke-linejoin="round" fill="none"`;
+  const feats=`<g data-g="eyes"><ellipse cx="6.5" cy="1" rx="2.9" ry="3.8" fill="${fl}"/><ellipse cx="23.5" cy="0" rx="2.5" ry="3.7" fill="${fl}"/></g><g data-g="hap"><path d="M1.5,3 q5,-7 10,0M19.5,2 q4,-7 8,-1" ${fst} stroke-width="3"/></g><path data-g="brow" ${fst} stroke-width="2.6"/><path d="M16,1 C18,6 20,9 19,11 C18,12 16,12 14,12" ${fst} stroke-width="2.6"/><path data-g="mouth" fill="${fl}" stroke="${fl}" stroke-width="2.6" stroke-linejoin="round"/>`;
+  const glass=this.o.helmet?`<circle cx="0" cy="-8" r="60" fill="#fff" fill-opacity=".07" stroke="${INK}" stroke-width="3.6"/><path d="M-38,-32 Q-26,-52 -8,-56" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`:'',sh=h(SKULL,skin);
+  const W=(s,c='w')=>s.replace(/stroke-width="[\d.]+"/g,`class="${c}"`).replace(/class="(steam|float)"/g,''),hp=id=>`<path data-p="${id}" class="w" stroke-linejoin="round"/>`,ha=k=>hp(k+'s')+`<g data-r="${k}h">${W(q(HAND))}</g>`+hp(k),hl=k=>hp(k+'s')+`<g data-r="${k}h">${W(q(SHOE))}</g>`+(this.leg?hp(k):'');
+  const gad=handArt(hand),halo=this.o.halo===false?'':`<g class="hl"><g data-r="H">${W(hb+sh+hf+headArt(head)+(this.o.helmet?`<circle cx="0" cy="-8" r="60" class="hm"/>`:''),'wh')}</g>${ha('af')}<g data-r="G">${hand=='balloon'?'':W(gad)}</g>${hl('lf')+hl('ln')}${this.skirt?hp('sk'):''}<g data-r="T">${W(torso)}</g>${ha('an')}</g>`;
+  this.g.innerHTML=halo+`<g data-r="H">${hb}</g>${P('afs',skin)}<g data-r="G">${gad}</g><g data-r="afh">${mitt}</g>${P('af',sc)+(this.sl[3]>.6?X('afc',lineOn(sc),2):'')+X('afe',lineOn(sc),2)}${leg('lf')+leg('ln')}${this.skirt?P('sk',kc)+X('ske',lineOn(kc),2):''}<g data-r="T">${torso}</g><g data-r="H">${sh+ear+feats+hf+(v('face')=='none'?'':faceArt(v('face')))+headArt(head)+glass}</g>${arm('an')}`;
+  this.P={};this.T={};this.G={};const add=(o,k,e)=>(o[k]??=[]).push(e);this.g.querySelectorAll('[data-p]').forEach(e=>add(this.P,e.dataset.p,e));this.g.querySelectorAll('[data-r]').forEach(e=>add(this.T,e.dataset.r,e));this.g.querySelectorAll('[data-g]').forEach(e=>this.G[e.dataset.g]=e);
   this.c=null;this.step(this.t||0,1);return this}
- step(t,k=.2){this.t=t;const q=POSE[this.pose](t+this.t0,this.cfg);if(!this.c)this.c={...q};const c=this.c;for(const i in q)c[i]+=(q[i]-c[i])*k;
-  const hy=c.hy+c.y,hx=c.hx,r=c.tr*D,rot=(x,y)=>[hx+x*Math.cos(r)-y*Math.sin(r),hy+x*Math.sin(r)+y*Math.cos(r)];
+ step(t,k=.2){this.t=t;const want=POSE[this.pose](t+this.t0,this.cfg);if(!this.c)this.c={...want};const c=this.c;for(const i in want)c[i]+=(want[i]-c[i])*k;
   const set=(id,d)=>this.P[id]?.forEach(e=>e.setAttribute('d',d)),tf=(id,v)=>this.T[id]?.forEach(e=>e.setAttribute('transform',v));
-  const trim=(id,s,a1,a2,l1,l2,n)=>{const[e,w]=bend(s,a1,a2,l1,l2),z=[w[0]-n*Math.sin(a2*D),w[1]-n*Math.cos(a2*D)];set(id,quad(s,e,z));set(id+'h',half(s,e,w));return w};
-  const ta=this.ta,tl=this.tl,wl=trim('AL',rot(-33,-90),c.al1,c.al2,45,46,ta),wr=trim('AR',rot(33,-90),c.ar1,c.ar2,45,46,ta);
-  const fl=trim('LL',rot(-15,2),c.ll1,c.ll2,60*c.th,57,tl),fr=trim('LR',rot(15,2),c.lr1,c.lr2,60*c.th,57,tl);
-  tf('T',`translate(${f1(hx)},${f1(hy)}) rotate(${f1(c.tr)})`);const hp=rot(0,-142);tf('H',`translate(${f1(hp[0])},${f1(hp[1])}) rotate(${f1(c.tr*.4+c.hr)})`);
-  tf('HL',`translate(${f1(wl[0])},${f1(wl[1])})`);tf('HR',`translate(${f1(wr[0])},${f1(wr[1])})`);tf('G',`translate(${f1(wr[0])},${f1(wr[1])})`);
-  const sd=c.side>.5?1:-1;tf('FL',`translate(${f1(fl[0])},${f1(fl[1]+6)}) scale(${sd},1)`);tf('FR',`translate(${f1(fr[0])},${f1(fr[1]+6)})`);
-  const G=this.G,b=(t+this.blink)%3.7<.12?.1:1,lx=f1(c.look*8);G.feat.setAttribute('transform',`translate(${lx},0)`);G.spec?.setAttribute('transform',`translate(${lx},0)`);
-  G.eyes.setAttribute('transform',`translate(0,${2-2*b}) scale(1,${b})`);G.eyes.style.display=c.hap>.5?'none':'';G.hap.style.display=c.hap>.5?'':'none';
-  const m=c.mc*9;G.mouth.setAttribute('d',`M-9,${f1(20-m*.2)} Q0,${f1(20+m)} 9,${f1(20-m*.2)} Q0,${f1(20+m+c.mo*20)} -9,${f1(20-m*.2)}Z`);
-  const br=c.br;G.brow.setAttribute('d',Math.abs(br)<.15?'':`M-18,${f1(-9-2*br)} L-7,${f1(-9-6*br*(br<0?1:.2))} M7,${f1(-11-(br>0?4*br:-6*br))} L18,${f1(-9-(br>0?3*br:2*br))}`);
+  // legs first, from the hips; then the hips are lowered until the lower foot is on the floor
+  const L1=72,L2=70,leg=(x,a,b)=>{const s=[x,0],e=bone(s,a,L1);return[s,e,bone(e,b,L2)]},N=leg(-7,c.ln1,c.ln2),F=leg(8,c.lf1,c.lf2),stand=-(Math.max(N[2][1],F[2][1])+11),hy=(stand+(-120-stand)*c.sit)+c.y;
+  const off=p=>[p[0],p[1]+hy],put=(id,B,pitch)=>{const[s,e,w]=B.map(off);set(id+'s',tube(s,e,w,[20,16,11],0,1,1).d);tf(id+'h',`translate(${pt(w)}) rotate(${f1(pitch)})`);if(this.leg){const T=tube(s,e,w,this.leg,0,this.leg[3],1);set(id,T.d);set(id+'e',T.front)}return[s,e,w]};
+  const lf=put('lf',F,c.pf),lnn=put('ln',N,c.pn);
+  if(this.skirt){const pts=[[-22,hy-6],[23,hy-6]],hem=[];for(const[s,e]of[lnn,lf]){const m=mixp(s,e,.86),d=Math.hypot(e[0]-s[0],e[1]-s[1]),nx=(e[1]-s[1])/d*19,ny=-(e[0]-s[0])/d*19;pts.push([m[0]+nx,m[1]+ny],[m[0]-nx,m[1]-ny]);hem.push(m)}set('sk',hull(pts));set('ske',`M${pt([2,hy+14])} L${pt(mixp([2,hy+14],mixp(hem[0],hem[1],.5),.82))}`)}
+  const r=c.tr*D,rot=(x,y)=>[x*Math.cos(r)-y*Math.sin(r),hy+x*Math.sin(r)+y*Math.cos(r)];
+  const wide=this.sl[0]/2,armp=(id,s,a,b)=>{const e=bone(s,a,49),w=bone(e,b,47),T=tube(s,e,w,this.sl,0,this.sl[3],1);set(id+'s',tube(s,e,w,[15,13,11],0,1,1).d);set(id,T.d);const cu=T.B.length-2;set(id+'c',`M${pt(T.A[1])} L${pt(T.B[cu])}`);tf(id+'h',`translate(${pt(w)}) rotate(${f1(-b)})`);
+   const bend=Math.abs(b-a);if(this.sl[3]>.6&&bend>42){const inn=(b>a?T.B:[...T.A].reverse())[7],o=mixp(inn,e,.95);set(id+'e',`M${pt(inn)} L${pt(o)}`)}else set(id+'e','');return w};
+  const wf=armp('af',rot(27-wide*.72,-95+wide),c.af1,c.af2);armp('an',rot(-24+wide*.72,-95+wide),c.an1,c.an2);
+  tf('T',`translate(0,${f1(hy)}) rotate(${f1(c.tr)})`);const hp=rot(5,-131);tf('H',`translate(${pt(hp)}) rotate(${f1(c.tr*.4+c.hr)}) scale(${HK})`);tf('G',`translate(${f1(wf[0]+4)},${f1(wf[1]+4)})`);
+  const G=this.G,b=(t+this.blink)%3.7<.12?.1:1;G.eyes.setAttribute('transform',`translate(0,${1-b}) scale(1,${b})`);G.eyes.style.display=c.hap>.5?'none':'';G.hap.style.display=c.hap>.5?'':'none';
+  const m=c.mc*5;G.mouth.setAttribute('d',`M8,${f1(20-m*.2)} C11,${f1(20+m)} 18,${f1(20+m)} 21,${f1(19-m*.3)} C19,${f1(20+m+c.mo*11)} 11,${f1(20+m+c.mo*12)} 8,${f1(20-m*.2)}Z`);
+  const br=c.br;G.brow.setAttribute('d',Math.abs(br)<.15?'':br>0?`M1,${f1(-7-3*br)} L11,${f1(-8-4*br)} M20,${f1(-7-br)} L28,${f1(-7)}`:`M1,${f1(-6)} L11,${f1(-7+3*br)} M20,${f1(-7+3*br)} L28,-6`);
   this.g.setAttribute('transform',`translate(${f1(this.x)},${f1(this.y)}) scale(${this.s*this.flip},${this.s})`)}
 }
 

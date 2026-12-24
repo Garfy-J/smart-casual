@@ -34,7 +34,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;bo
 .drift{animation:dr 60s linear infinite alternate}@keyframes dr{to{transform:translateX(260px)}}
 .roll{animation:ro 40s linear infinite}.s2{animation-duration:12s}.s3{animation-duration:1.6s}@keyframes ro{to{transform:translateX(-400px)}}
 .lt{animation:lt 9s steps(1) infinite}.a{animation-delay:-6s}.b{animation-delay:-3s}@keyframes lt{0%{opacity:1}33%{opacity:.2}}
-.pig{animation:pg 16s linear infinite}@keyframes pg{0%{transform:translate(200px,800px)}35%{transform:translate(620px,800px)}38%{transform:translate(620px,794px)}41%{transform:translate(620px,800px)}100%{transform:translate(1500px,800px)}}
+.pig{animation:pg 16s linear infinite}@keyframes pg{0%{transform:translate(200px,756px)}35%{transform:translate(620px,756px)}38%{transform:translate(620px,750px)}41%{transform:translate(620px,756px)}100%{transform:translate(1500px,756px)}}
 .bub{animation:bu 6s ease-in infinite}@keyframes bu{to{transform:translate(20px,-260px);opacity:0}}
 .jump{animation:ju .8s ease-in-out infinite alternate}@keyframes ju{to{transform:translate(4px,-34px)}}
 .beam{animation:be 3.4s ease-in-out infinite alternate}@keyframes be{from{transform:rotate(-26deg)}to{transform:rotate(26deg)}}
@@ -55,6 +55,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;bo
 <body>
 <style>
 #stage{position:fixed;inset:0;width:100%;height:100%;display:block}#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.who,#stars,#seat{transition:opacity .25s}.out{opacity:0;visibility:hidden}
 #say{position:fixed;left:0;top:0;z-index:3;background:var(--paper);border:4px solid var(--ink);border-radius:18px;padding:7px 14px;font-weight:700;max-width:230px;box-shadow:0 0 0 4px #fff;pointer-events:none;opacity:0;transition:opacity .2s}
 #say.on{opacity:1}#say::after{content:'';position:absolute;bottom:-11px;left:50%;width:14px;height:14px;background:var(--paper);border:solid var(--ink);border-width:0 4px 4px 0;transform:rotate(45deg)}
 header{position:fixed;z-index:5;top:calc(12px + var(--sat));left:16px;right:16px;display:flex;gap:8px;align-items:center;--claude-height:44px;--claude-radius:14px}
