@@ -88,11 +88,11 @@ const holds=c=>c.hand&&!['cat','boombox'].includes(OPT.hand[c.hand]),POSE={
  walk:(t,c)=>{const a=t*6.4,leg=p=>{const th=5+25*sin(p),k=7+46*Math.max(0,Math.cos(p))**1.4,s=th-k;return[th,s,s<0?-s*.85:-s*.5]},N=leg(a),F=leg(a+Math.PI);return{...POSE.idle(t,c),tr:3,an1:-24*sin(a)-4,an2:-24*sin(a)+22,...(holds(c)?{}:{af1:24*sin(a),af2:24*sin(a)+26}),ln1:N[0],ln2:N[1],pn:N[2],lf1:F[0],lf2:F[1],pf:F[2],mc:1}},
  sit:(t,c)=>({...POSE.idle(t,c),sit:1,an1:16,an2:62+2*sin(t*1.6),ln1:60,ln2:5,lf1:52,lf2:-20,pf:16}),
  think:(t,c)=>({...POSE.sit(t,c),tr:4,an1:36,an2:170+1.5*sin(t*2),hr:5+2*sin(t),mc:-.05,br:1}),
- cheer:(t,c)=>({...POSE.idle(t,c),y:-30*Math.abs(sin(t*6)),an1:-146,an2:-172+8*sin(t*12),af1:146,af2:172-8*sin(t*12),ln1:-10,ln2:-14-16*Math.abs(sin(t*6)),lf1:14,lf2:6-16*Math.abs(sin(t*6)),pn:14*Math.abs(sin(t*6)),pf:10*Math.abs(sin(t*6)),mc:1,mo:1,hap:1,hr:-4}),
+ cheer:(t,c)=>{const j=Math.abs(sin(t*6));return{...POSE.idle(t,c),y:-30*j,an1:213,an2:195-6*sin(t*12),af1:148,af2:172-7*sin(t*12),ln1:3,ln2:-12-30*j,lf1:17,lf2:3-20*j,pn:6+26*j,pf:14*j,mc:1,mo:1,hap:1,hr:-4}},
  sad:(t,c)=>({...POSE.sit(t,c),tr:9,hr:15+sin(t),an1:18,an2:46,mc:-1,br:-1}),
- shrug:(t,c)=>({...POSE.idle(t,c),an1:-16,an2:-104+3*sin(t*3),af1:20,af2:104-3*sin(t*3),hr:-8+2*sin(t*3),mc:.05,br:1}),
- dance:(t,c)=>{const s=sin(t*4.2);return{...POSE.idle(t,c),tr:-5*s,hr:7*s,an1:-34+18*s,an2:-128+26*s,af1:40+18*s,af2:128+26*s,ln1:-9-7*s,ln2:-15-3*s,lf1:14-6*s,lf2:4-8*s,mc:1,mo:.5,hap:1}},
- wave:(t,c)=>({...POSE.idle(t,c),an1:-128,an2:-168+16*sin(t*8),mc:1,mo:.3,hr:-3}),
+ shrug:(t,c)=>{const b=3*sin(t*3);return{...POSE.idle(t,c),sh:5+b*.5,an1:-12,an2:86+b,af1:30,af2:holds(c)?104:112-b,hr:-9+2*sin(t*3),mc:.05,br:1}},
+ dance:(t,c)=>{const s=sin(t*4.2),u=(1+s)/2,w=1-u,h=holds(c),a=-6-22*s,f=h?16+6*s:18+22*s;return{...POSE.idle(t,c),tr:3*s,hr:6*s,sh:2,an1:a,an2:a+84,af1:f,af2:f+88,ln1:-8+24*u,ln2:-13-17*u,lf1:9+18*w,lf2:5-15*w,pn:16*u,pf:16*w,mc:1,mo:.5,hap:1}},
+ wave:(t,c)=>({...POSE.idle(t,c),...(c.hand?{an1:78,an2:160+13*sin(t*8),...(holds(c)?{af1:0,af2:72}:{})}:{af1:58,af2:156+15*sin(t*8)}),mc:1,mo:.3,hr:-3}),
  point:(t,c)=>({...POSE.idle(t,c),an1:62,an2:82+4*sin(t*5),mc:1,mo:.2}),
  talk:(t,c)=>({...POSE.idle(t,c),an1:14,an2:92+14*sin(t*3.1),mo:.2+.4*Math.abs(sin(t*9)),mc:.7,hr:3*sin(t*2.3)}),
  listen:(t,c)=>({...POSE.idle(t,c),mc:.6})};
@@ -105,7 +105,7 @@ class Rig{
   let[hb,hf]=hairArt(hk,hc);const covers=!['none','phones','crown'].includes(head);if(covers&&['mohawk','bun','quiff','curls'].includes(hk)){if(hk!='curls')hb='';hf=hairArt(hk=='curls'?'curls':'buzz',hc)[1];if(hk=='curls')hf=hairArt('buzz',hc)[1].replace('C-24,13 -28,4 -29,-7','C-30,22 -40,14 -38,-2')}
   this.sl=SLV[top];this.leg=LEG[bot];this.skirt=bot=='skirt';const sc=top=='overall'?(tc==PAPER?'#f4b52a':PAPER):tc,kc=top=='dress'?tc:bc,P=(id,f,x='')=>`<path data-p="${id}" fill="${f}" ${S2} ${x}/>`,X=(id,c,w)=>`<path data-p="${id}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
   const shoe=q(SHOE,PAPER)+l2('M-11,7 L28,7M9,-3 l5,-3M13,0 l5,-3',INK,2),mitt=q(HAND,skin)+l2('M6,0 C11,2 10,8 7,9',INK,2.4),dark=c=>lineOn(c)==PAPER;
-  const arm=(k)=>P(k+'s',skin)+`<g data-r="${k}h">${mitt}</g>`+P(k,sc)+(this.sl[3]>.6?X(k+'c',lineOn(sc),2):'')+X(k+'e',lineOn(sc),2);
+  const arm=(k)=>P(k+'s',skin)+`<g data-r="${k}h">${mitt}</g>`+P(k,sc)+(this.sl[3]>.6?X(k+'c',lineOn(sc),2):'')+X(k+'e',lineOn(sc),2)+(dark(sc)?X(k+'o',PAPER,1.5):'');
   const leg=(k)=>P(k+'s',skin)+`<g data-r="${k}h">${shoe}</g>`+(this.leg?P(k,bc)+(k=='ln'&&dark(bc)?X('lne',PAPER,1.5):''):'');
   const neck=q('M-8,-116 L-8,-90 C-2,-85 8,-85 12,-90 L10,-112Z',skin),torso=(['turtle','puffer'].includes(top)?'':neck)+topArt(top,tc)+(hand=='cat'?`<g transform="translate(-22,-93)">${catArt}</g>`:'');
   const fl=lineOn(skin),ear=hk=='hijab'||['bob','long','waves'].includes(hk)?'':`<path d="M-9,1 C-15,-5 -21,0 -19,7 C-18,13 -13,15 -9,12" fill="${skin}" ${H2}/>`,fst=`stroke="${fl}" stroke-linecap="round" stroke-linejoin="round" fill="none"`;
@@ -116,7 +116,9 @@ class Rig{
   this.g.innerHTML=halo+`<g data-r="H">${hb}</g>${P('afs',skin)}<g data-r="G">${gad}</g><g data-r="afh">${mitt}</g>${P('af',sc)+(this.sl[3]>.6?X('afc',lineOn(sc),2):'')+X('afe',lineOn(sc),2)}${leg('lf')+leg('ln')}${this.skirt?P('sk',kc)+X('ske',lineOn(kc),2):''}<g data-r="T">${torso}</g><g data-r="H">${sh+ear+feats+hf+(v('face')=='none'?'':faceArt(v('face')))+headArt(head)+glass}</g>${arm('an')}`;
   this.P={};this.T={};this.G={};const add=(o,k,e)=>(o[k]??=[]).push(e);this.g.querySelectorAll('[data-p]').forEach(e=>add(this.P,e.dataset.p,e));this.g.querySelectorAll('[data-r]').forEach(e=>add(this.T,e.dataset.r,e));this.g.querySelectorAll('[data-g]').forEach(e=>this.G[e.dataset.g]=e);
   this.c=null;this.step(this.t||0,1);return this}
- step(t,k=.2){this.t=t;const want=POSE[this.pose](t+this.t0,this.cfg);if(!this.c)this.c={...want};const c=this.c;for(const i in want)c[i]+=(want[i]-c[i])*k;
+ step(t,k=.2){this.t=t;const want=POSE[this.pose](t+this.t0,this.cfg);if(!this.c)this.c={...want};const c=this.c;for(const i in want)c[i]=(c[i]??0)+(want[i]-(c[i]??0))*k;for(const i in c)if(!(i in want))c[i]*=1-k;
+  // real joints: an elbow folds forward up to 145 degrees, a knee folds back up to 140, and neither goes past straight
+  const lim=(v,a,b)=>Math.max(a,Math.min(b,v));for(const m of['an','af']){c[m+1]=lim(c[m+1],-45,215);c[m+2]=lim(c[m+2],c[m+1]-Math.max(0,(c[m+1]-120)*.2),c[m+1]+145)}for(const m of['ln','lf']){c[m+1]=lim(c[m+1],-30,105);c[m+2]=lim(c[m+2],c[m+1]-140,c[m+1])}
   const set=(id,d)=>this.P[id]?.forEach(e=>e.setAttribute('d',d)),tf=(id,v)=>this.T[id]?.forEach(e=>e.setAttribute('transform',v));
   // legs first, from the hips; then the hips are lowered until the lower foot is on the floor
   const L1=72,L2=70,leg=(x,a,b)=>{const s=[x,0],e=bone(s,a,L1);return[s,e,bone(e,b,L2)]},N=leg(-7,c.ln1,c.ln2),F=leg(8,c.lf1,c.lf2),stand=-(Math.max(N[2][1],F[2][1])+11),hy=(stand+(-120-stand)*c.sit)+c.y;
@@ -124,9 +126,9 @@ class Rig{
   const lf=put('lf',F,c.pf),lnn=put('ln',N,c.pn);
   if(this.skirt){const pts=[[-22,hy-6],[23,hy-6]],hem=[];for(const[s,e]of[lnn,lf]){const m=mixp(s,e,.86),d=Math.hypot(e[0]-s[0],e[1]-s[1]),nx=(e[1]-s[1])/d*19,ny=-(e[0]-s[0])/d*19;pts.push([m[0]+nx,m[1]+ny],[m[0]-nx,m[1]-ny]);hem.push(m)}set('sk',hull(pts));set('ske',`M${pt([2,hy+14])} L${pt(mixp([2,hy+14],mixp(hem[0],hem[1],.5),.82))}`)}
   const r=c.tr*D,rot=(x,y)=>[x*Math.cos(r)-y*Math.sin(r),hy+x*Math.sin(r)+y*Math.cos(r)];
-  const wide=this.sl[0]/2,armp=(id,s,a,b)=>{const e=bone(s,a,49),w=bone(e,b,47),T=tube(s,e,w,this.sl,0,this.sl[3],1);set(id+'s',tube(s,e,w,[15,13,11],0,1,1).d);set(id,T.d);const cu=T.B.length-2;set(id+'c',`M${pt(T.A[1])} L${pt(T.B[cu])}`);tf(id+'h',`translate(${pt(w)}) rotate(${f1(-b)})`);
+  const wide=this.sl[0]/2,armp=(id,s,a,b)=>{const e=bone(s,a,49),w=bone(e,b,47),T=tube(s,e,w,this.sl,0,this.sl[3],1);set(id+'s',tube(s,e,w,[15,13,11],0,1,1).d);set(id,T.d);set(id+'o',T.front);const cu=T.B.length-2;set(id+'c',`M${pt(T.A[1])} L${pt(T.B[cu])}`);tf(id+'h',`translate(${pt(w)}) rotate(${f1(-b)})`);
    const bend=Math.abs(b-a);if(this.sl[3]>.6&&bend>42){const inn=(b>a?T.B:[...T.A].reverse())[7],o=mixp(inn,e,.95);set(id+'e',`M${pt(inn)} L${pt(o)}`)}else set(id+'e','');return w};
-  const wf=armp('af',rot(27-wide*.72,-95+wide),c.af1,c.af2);armp('an',rot(-24+wide*.72,-95+wide),c.an1,c.an2);
+  const wf=armp('af',rot(27-wide*.72,-95+wide-(c.sh||0)),c.af1,c.af2);armp('an',rot(-24+wide*.72,-95+wide-(c.sh||0)),c.an1,c.an2);
   tf('T',`translate(0,${f1(hy)}) rotate(${f1(c.tr)})`);const hp=rot(5,-131);tf('H',`translate(${pt(hp)}) rotate(${f1(c.tr*.4+c.hr)}) scale(${HK})`);tf('G',`translate(${f1(wf[0]+4)},${f1(wf[1]+4)})`);
   const G=this.G,b=(t+this.blink)%3.7<.12?.1:1;G.eyes.setAttribute('transform',`translate(0,${1-b}) scale(1,${b})`);G.eyes.style.display=c.hap>.5?'none':'';G.hap.style.display=c.hap>.5?'':'none';
   const m=c.mc*5;G.mouth.setAttribute('d',`M8,${f1(20-m*.2)} C11,${f1(20+m)} 18,${f1(20+m)} 21,${f1(19-m*.3)} C19,${f1(20+m+c.mo*11)} 11,${f1(20+m+c.mo*12)} 8,${f1(20-m*.2)}Z`);
