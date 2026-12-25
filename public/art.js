@@ -78,13 +78,16 @@ const D=Math.PI/180,f1=n=>n.toFixed(1),pt=a=>f1(a[0])+','+f1(a[1]),sin=Math.sin,
 // a limb is one outline with a real joint: straight, short curve at the elbow or knee, straight, flat cuff
 function tube(s,e,w,ws,from,to,cap){const at=u=>{if(u<.4)return mixp(s,e,u*2);if(u>.6)return mixp(e,w,u*2-1);const a=mixp(s,e,.8),b=mixp(e,w,.2),t=(u-.4)*5;return mixp(mixp(a,e,t),mixp(e,b,t),t)},wd=u=>u<.5?ws[0]+(ws[1]-ws[0])*u*2:ws[1]+(ws[2]-ws[1])*(u*2-1),A=[],B=[],n=13;
  for(let i=0;i<=n;i++){const u=from+(to-from)*i/n,p=at(u),a=at(Math.max(0,u-.02)),b=at(Math.min(1,u+.02)),m=Math.hypot(b[0]-a[0],b[1]-a[1])||1,x=(b[1]-a[1])/m*wd(u)/2,y=-(b[0]-a[0])/m*wd(u)/2;A.push([p[0]-x,p[1]-y]);B.push([p[0]+x,p[1]+y])}
- const r=f1(ws[0]/2);return{d:`M${pt(A[0])} ${cap?`A${r} ${r} 0 0 1 `:'L'}${pt(B[0])} L${B.slice(1).map(pt).join(' ')} L${A.reverse().map(pt).join(' ')}Z`,front:'M'+B.slice(3).map(pt).join(' '),cuff:`M${pt(mixp(A[1],A[0],0))} L${pt(B[n-1])}`,A,B}}
+ const ax=e[0]-s[0],ay=e[1]-s[1],bx=w[0]-e[0],by=w[1]-e[1],la=Math.hypot(ax,ay),lb=Math.hypot(bx,by),cr=(ax*by-ay*bx)/la/lb,dt=(ax*bx+ay*by)/la/lb,turn=Math.atan2(Math.abs(cr),dt);let cn=null;
+ if(turn>.3&&to>.6){const I=cr<0?B:A,sg=cr<0?1:-1,g=Math.min(ws[1]/2*Math.tan(turn/2),lb*(to*2-1)*.86,la*.8),px=e[0]-ax/la*g+sg*ay/la*ws[1]/2,py=e[1]-ay/la*g-sg*ax/la*ws[1]/2,qx=e[0]+bx/lb*g+sg*by/lb*ws[1]/2,qy=e[1]+by/lb*g-sg*bx/lb*ws[1]/2;cn=[(px+qx)/2,(py+qy)/2];
+  for(let i=1;i<n;i++){const u=from+(to-from)*i/n,p=at(u),d=u<.5?(.5-u)*2*la:(u-.5)*2*lb;if(d<g+2)I[i]=cn}}
+ const r=f1(ws[0]/2);return{cn,d:`M${pt(A[0])} ${cap?`A${r} ${r} 0 0 1 `:'L'}${pt(B[0])} L${B.slice(1).map(pt).join(' ')} L${A.reverse().map(pt).join(' ')}Z`,front:'M'+B.slice(3).map(pt).join(' '),cuff:`M${pt(mixp(A[1],A[0],0))} L${pt(B[n-1])}`,A,B}}
 function hull(P){P.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const c=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),f=l=>{const r=[];for(const p of l){while(r.length>1&&c(r[r.length-2],r[r.length-1],p)<=0)r.pop();r.push(p)}r.pop();return r};return'M'+[...f(P),...f([...P].reverse())].map(pt).join(' L')+'Z'}
 
 // Poses are numbers, so any pose glides into any other. n = near arm or leg, f = far one. 0 hangs down, + swings forward.
 // Elbows only fold forward and knees only fold back. sit = 1 puts the hips on the stool; otherwise the lower foot stands on the floor.
 const holds=c=>c.hand&&!['cat','boombox'].includes(OPT.hand[c.hand]),POSE={
- idle:(t,c)=>({sit:0,y:0,tr:0,hr:1.5*sin(t*.9),an1:-7,an2:7+2*sin(t*1.6),af1:holds(c)?10:9,af2:holds(c)?104+3*sin(t*1.6):16,ln1:-4,ln2:-5,lf1:7,lf2:3,pn:0,pf:0,mc:.8,mo:0,hap:0,br:0}),
+ idle:(t,c)=>({sit:0,y:0,tr:0,hr:1.5*sin(t*.9),an1:-7,an2:7+2*sin(t*1.6),af1:holds(c)?20:11,af2:holds(c)?106+3*sin(t*1.6):18,ln1:-4,ln2:-5,lf1:7,lf2:3,pn:0,pf:0,mc:.8,mo:0,hap:0,br:0}),
  walk:(t,c)=>{const a=t*6.4,leg=p=>{const th=5+25*sin(p),k=7+46*Math.max(0,Math.cos(p))**1.4,s=th-k;return[th,s,s<0?-s*.85:-s*.5]},N=leg(a),F=leg(a+Math.PI);return{...POSE.idle(t,c),tr:3,an1:-24*sin(a)-4,an2:-24*sin(a)+22,...(holds(c)?{}:{af1:24*sin(a),af2:24*sin(a)+26}),ln1:N[0],ln2:N[1],pn:N[2],lf1:F[0],lf2:F[1],pf:F[2],mc:1}},
  sit:(t,c)=>({...POSE.idle(t,c),sit:1,an1:16,an2:62+2*sin(t*1.6),ln1:60,ln2:5,lf1:52,lf2:-20,pf:16}),
  think:(t,c)=>({...POSE.sit(t,c),tr:4,an1:36,an2:170+1.5*sin(t*2),hr:5+2*sin(t),mc:-.05,br:1}),
@@ -92,7 +95,7 @@ const holds=c=>c.hand&&!['cat','boombox'].includes(OPT.hand[c.hand]),POSE={
  sad:(t,c)=>({...POSE.sit(t,c),tr:9,hr:15+sin(t),an1:18,an2:46,mc:-1,br:-1}),
  shrug:(t,c)=>{const b=3*sin(t*3);return{...POSE.idle(t,c),sh:5+b*.5,an1:-12,an2:86+b,af1:30,af2:holds(c)?104:112-b,hr:-9+2*sin(t*3),mc:.05,br:1}},
  dance:(t,c)=>{const s=sin(t*4.2),u=(1+s)/2,w=1-u,h=holds(c),a=-6-22*s,f=h?16+6*s:18+22*s;return{...POSE.idle(t,c),tr:3*s,hr:6*s,sh:2,an1:a,an2:a+84,af1:f,af2:f+88,ln1:-8+24*u,ln2:-13-17*u,lf1:9+18*w,lf2:5-15*w,pn:16*u,pf:16*w,mc:1,mo:.5,hap:1}},
- wave:(t,c)=>({...POSE.idle(t,c),...(c.hand?{an1:78,an2:160+13*sin(t*8),...(holds(c)?{af1:0,af2:72}:{})}:{af1:58,af2:156+15*sin(t*8)}),mc:1,mo:.3,hr:-3}),
+ wave:(t,c)=>({...POSE.idle(t,c),...(c.hand?{an1:78,an2:160+13*sin(t*8),...(holds(c)?{af1:8,af2:74}:{})}:{af1:58,af2:156+15*sin(t*8)}),mc:1,mo:.3,hr:-3}),
  point:(t,c)=>({...POSE.idle(t,c),an1:62,an2:82+4*sin(t*5),mc:1,mo:.2}),
  talk:(t,c)=>({...POSE.idle(t,c),an1:14,an2:92+14*sin(t*3.1),mo:.2+.4*Math.abs(sin(t*9)),mc:.7,hr:3*sin(t*2.3)}),
  listen:(t,c)=>({...POSE.idle(t,c),mc:.6})};
@@ -127,8 +130,8 @@ class Rig{
   if(this.skirt){const pts=[[-22,hy-6],[23,hy-6]],hem=[];for(const[s,e]of[lnn,lf]){const m=mixp(s,e,.86),d=Math.hypot(e[0]-s[0],e[1]-s[1]),nx=(e[1]-s[1])/d*19,ny=-(e[0]-s[0])/d*19;pts.push([m[0]+nx,m[1]+ny],[m[0]-nx,m[1]-ny]);hem.push(m)}set('sk',hull(pts));set('ske',`M${pt([2,hy+14])} L${pt(mixp([2,hy+14],mixp(hem[0],hem[1],.5),.82))}`)}
   const r=c.tr*D,rot=(x,y)=>[x*Math.cos(r)-y*Math.sin(r),hy+x*Math.sin(r)+y*Math.cos(r)];
   const wide=this.sl[0]/2,armp=(id,s,a,b)=>{const e=bone(s,a,49),w=bone(e,b,47),T=tube(s,e,w,this.sl,0,this.sl[3],1);set(id+'s',tube(s,e,w,[15,13,11],0,1,1).d);set(id,T.d);set(id+'o',T.front);const cu=T.B.length-2;set(id+'c',`M${pt(T.A[1])} L${pt(T.B[cu])}`);tf(id+'h',`translate(${pt(w)}) rotate(${f1(-b)})`);
-   const bend=Math.abs(b-a);if(this.sl[3]>.6&&bend>42){const inn=(b>a?T.B:[...T.A].reverse())[7],o=mixp(inn,e,.95);set(id+'e',`M${pt(inn)} L${pt(o)}`)}else set(id+'e','');return w};
-  const wf=armp('af',rot(27-wide*.72,-95+wide-(c.sh||0)),c.af1,c.af2);armp('an',rot(-24+wide*.72,-95+wide-(c.sh||0)),c.an1,c.an2);
+   if(this.sl[3]>.6&&T.cn&&Math.abs(b-a)>42)set(id+'e',`M${pt(T.cn)} L${pt(mixp(T.cn,e,.42))}`);else set(id+'e','');return w};
+  const wf=armp('af',rot(27-wide*.72+(wide>14?9:5),-95+wide-(c.sh||0)),c.af1,c.af2);armp('an',rot(-24+wide*.72,-95+wide-(c.sh||0)),c.an1,c.an2);
   tf('T',`translate(0,${f1(hy)}) rotate(${f1(c.tr)})`);const hp=rot(5,-131);tf('H',`translate(${pt(hp)}) rotate(${f1(c.tr*.4+c.hr)}) scale(${HK})`);tf('G',`translate(${f1(wf[0]+4)},${f1(wf[1]+4)})`);
   const G=this.G,b=(t+this.blink)%3.7<.12?.1:1;G.eyes.setAttribute('transform',`translate(0,${1-b}) scale(1,${b})`);G.eyes.style.display=c.hap>.5?'none':'';G.hap.style.display=c.hap>.5?'':'none';
   const m=c.mc*5;G.mouth.setAttribute('d',`M8,${f1(20-m*.2)} C11,${f1(20+m)} 18,${f1(20+m)} 21,${f1(19-m*.3)} C19,${f1(20+m+c.mo*11)} 11,${f1(20+m+c.mo*12)} 8,${f1(20-m*.2)}Z`);
